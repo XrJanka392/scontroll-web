@@ -531,14 +531,13 @@ BUILD.strategy = (el) => {
       choiceRow("Start", "How a fight starts once a start turn is picked on the robot's FIGHT page. IR remote: READY, then the start module's START starts it.", () => es(E.STARTMODE),
         ["button: 5 s countdown", "IR remote: 5 s countdown", "IR remote: at once"], (i) => M.setEs("startmode", E.STARTMODE, i)),
       numberRow("Attack speed", null, () => es(E.ATK), (v) => M.setEs("atk", E.ATK, v), { max: 255, step: 5 }),
-      numberRow("Search speed", null, () => es(E.SRCH), (v) => M.setEs("srch", E.SRCH, v), { max: 255, step: 5 }),
       numberRow("Speed scale", "Every fight move's speed x this %. 100 = as written in the strategy (src/fight).", () => es(E.SCALE), (v) => M.setEs("scale", E.SCALE, v), { min: 10, max: 200, step: 5, suffix: "%" }),
       numberRow("Extra speed (±)", "Flat PWM added to the magnitude of EVERY fight move's speed.", () => es(E.EXTRA), (v) => M.setEs("extra", E.EXTRA, v), { min: -128, max: 127, step: 5 }),
       numberRow("Case time (±)", "Added to the main movement of EVERY case.", () => es(E.CASEMS), (v) => M.setEs("casems", E.CASEMS, v), { min: -1000, max: 1000, step: 5, suffix: "ms" }),
       numberRow("Attack delay", "Front engage: once it is close, wait in place this long before the attack. 0 = at once.", () => es(E.ATKDELAY), (v) => M.setEs("atkdelay", E.ATKDELAY, v), { max: 5000, step: 50, suffix: "ms" })),
       header("Tactics: the robot's thinking, 1 - 4"), card(
         choiceRow("1. First move", "The start move the FIGHT page launches with UP / MID / DOWN.", () => es(E.FIRSTMOVE), FIRST_MOVES, (i) => M.setEs("firstmove", E.FIRSTMOVE, i)),
-        choiceRow("2. Case 0 (nothing seen)", "blitz (spin at the search speed, a dash at random gaps), or a fixed drive (left / right).",
+        choiceRow("2. Case 0 (nothing seen)", "blitz (stands, a dash at random gaps), or a fixed drive (left / right).",
           () => es(E.SRCHMODE) === undefined ? null : Math.max(0, Math.min(4, es(E.SRCHMODE) - 3)), SEARCH_MODES, (i) => M.setEs("srchmode", E.SRCHMODE, i + 3)),
         toggleRow("3. Sharp sensors first", "When it sees it: the IMU turn below turns onto it (off: the timed turn), each reading the case table. On: a sharp side sensor seeing it overrides every other one - it turns that way at once, even mid-attack. Off: the full table, the sharp + other sensor cases too. (TACTICS 'Sharp first')",
           () => b(es(E.SHARPPRIO)), (on) => M.setEs("sharpprio", E.SHARPPRIO, on ? 1 : 0)),
@@ -549,8 +548,8 @@ BUILD.strategy = (el) => {
         numberRow("Super close attack", CLOSE_TIP, () => es(E.CLOSEATK), (v) => M.setEs("closeatk", E.CLOSEATK, v), { max: 1000, step: 5, suffix: "mm", zero: "off" }),
         toggleRow("Strong push first", "Every attack starts with a straight push at 250 for 300 ms.", () => b(es(E.ATKMODE)), (on) => M.setEs("atkmode", E.ATKMODE, on ? 1 : 0))),
       header("TACTICS page extras"), card(
-        choiceRow("IMU turn", "Turning onto it (TACTICS 'IMU turn'): off the timed turn (the case's move, 50 ms steps), soft / fast by the gyro.", () => es(E.IMUSTRAIGHT), ["off (the timed turn)", "soft (gyro, slowing down)", "fast (a spin at the spin speed)"], (i) => M.setEs("imustraight", E.IMUSTRAIGHT, i)),
-        numberRow("IMU turn spin speed", "IMU turn FAST's spin speed (220 default).", () => es(E.IMUSPIN), (v) => M.setEs("imuspin", E.IMUSPIN, v), { min: 100, max: 255, step: 5, enabled: () => es(E.IMUSTRAIGHT) === 2 }),
+        choiceRow("IMU turn", "Turning onto it (TACTICS 'IMU turn'): off the timed turn (the case's move, 50 ms steps), soft / fast / all by the gyro. All: fast's spin off centre, soft's turn with MIDDLE - no timed turns.", () => es(E.IMUSTRAIGHT), ["off (the timed turn)", "soft (gyro, slowing down)", "fast (a spin at the spin speed)", "all (fast off centre, soft with MIDDLE)"], (i) => M.setEs("imustraight", E.IMUSTRAIGHT, i)),
+        numberRow("IMU turn spin speed", "IMU turn FAST's spin speed (220 default; ALL's too).", () => es(E.IMUSPIN), (v) => M.setEs("imuspin", E.IMUSPIN, v), { min: 100, max: 255, step: 5, enabled: () => es(E.IMUSTRAIGHT) >= 2 }),
         toggleRow("Stall back-off", "Attacking and getting nowhere for 2 s (shaking on the spot too): back off.", () => b(es(E.STALLBACK)), (on) => M.setEs("stallback", E.STALLBACK, on ? 1 : 0)),
         toggleRow("Battery compensation", "Experimental: below the reference battery the moves get more speed / time.", () => b(es(E.BATTCOMP)), (on) => M.setEs("battcomp", E.BATTCOMP, on ? 1 : 0)),
         numberRow("Compensation reference", "The battery the moves are tuned at.", () => es(E.COMPREF), (v) => M.setEs("compref", E.COMPREF, v), { min: 6000, max: 9000, step: 50, suffix: "mV" })),
@@ -559,7 +558,6 @@ BUILD.strategy = (el) => {
     el.append(card(
       numberRow("Button start delay", "Countdown after the start button / RUN.", () => st(S.DELAY), (v) => M.setSt("strat delay", S.DELAY, v), { max: 20000, step: 500, suffix: "ms" }),
       toggleRow("IR start module: 5 s countdown", "On: START begins a 5 s countdown. Off: START is the go.", () => b(st(S.IRDELAY)), (on) => M.setSt("strat irdelay", S.IRDELAY, on ? 1 : 0)),
-      numberRow("Search speed (unused)", null, () => st(S.SEARCH), (v) => M.setSt("strat search", S.SEARCH, v), { max: 255, step: 5 }),
       numberRow("Attack speed", null, () => st(S.ATTACK), (v) => M.setSt("strat attack", S.ATTACK, v), { max: 255, step: 5 }),
       numberRow("Speed scale", "Global drive-speed trim for the fight strategy.", () => st(S.SCALE), (v) => M.setSt("speed", S.SCALE, v), { min: 10, max: 200, step: 5, suffix: "%" }),
       numberRow("Extra speed (±)", null, () => st(S.EXTRA), (v) => M.setSt("strat extra", S.EXTRA, v), { min: -128, max: 127, step: 5 }),
@@ -746,7 +744,7 @@ function configEditor(r, open, setStatus, reopen) {
     btn("Delete", () => confirmBox(`Delete ${open[1]}?`, "It is removed from this browser (Export it first to keep a copy).", () => { const c = M.configs(r); delete c[open[1]]; M.saveConfigs(r, c); reopen(null); }, "Delete"), "danger")));
   const rows = [], gates = {};
   for (const c of cmds) { const [k, v] = P.cfgSplit(c); const m = /^tof (\d+) (\w+)$/.exec(k);
-    if (m && v.length === 1) (gates[+m[1]] = gates[+m[1]] || []).push([k, v]); else if (k !== "save") rows.push([...P.cfgLabel(k), k, v]); }
+    if (m && v.length === 1) (gates[+m[1]] = gates[+m[1]] || []).push([k, v]); else if (k !== "save" && !P.CONFIG_HIDDEN.has(k)) rows.push([...P.cfgLabel(k), k, v]); }
   rows.sort((a, b) => (P.CONFIG_GROUPS.indexOf(a[0]) + 100) % 100 - (P.CONFIG_GROUPS.indexOf(b[0]) + 100) % 100);
   const vrow = (label, k, v) => { const i = h("input", { type: "text", value: v.join(" "), oninput: () => { edits[k] = i.value; } }); if (auto) i.disabled = true;
     return h("div", { class: "vrow" }, h("div", { class: "k" }, label, h("small", {}, k)), i); };

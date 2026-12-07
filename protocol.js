@@ -71,8 +71,8 @@ export const caseNames = (c) => CASE_BITS.filter((_, k) => (c >> k) & 1).join(" 
 export const CT_REC = 12;
 
 // espdev ES fields (serialcli_settings.c SETTINGS[]), shutDown ST fields (cli.cpp dumpCfg)
-export const ES = { LOWBATT: 0, ATK: 1, SRCH: 2, SV_L: 3, SV_M: 4, SV_R: 5, RADIO: 6, MAXPWM: 7, INVL: 8, INVR: 9,
-  SRCHMODE: 10, STARTMODE: 12, SERVOHOLD: 13, SCALE: 14, EXTRA: 15, CASEMS: 16, ATKDELAY: 17,   // (11: retired, 0)
+export const ES = { LOWBATT: 0, ATK: 1, SV_L: 3, SV_M: 4, SV_R: 5, RADIO: 6, MAXPWM: 7, INVL: 8, INVR: 9,
+  SRCHMODE: 10, STARTMODE: 12, SERVOHOLD: 13, SCALE: 14, EXTRA: 15, CASEMS: 16, ATKDELAY: 17,   // (2, 11: retired, 0)
   FLAGSIDE: 18, MOTL: 19, MOTR: 20, IMU: 21, ATKMODE: 23, FIRSTMOVE: 24, BATTCOMP: 25,
   IMUSTRAIGHT: 26, COMPREF: 27, EXPATK: 29, STEEROFF: 31, IMUSPIN: 36, STALLBACK: 37, SURE: 38, CLOSEATK: 39,
   SHARPPRIO: 40, TOFOFF: 41, LINEOFF: 42, SCREEN: 43, IMUSOFTMIN: 44, IMUSOFTMAX: 45, BLEPAIR: 46 };
@@ -120,7 +120,7 @@ export function configCommands(robot, d) {
   if (d.BZ && d.BZ.length >= 4) ["gapmin", "gapmax", "speed", "dur"].forEach((n, k) => cmds.push(`blitz ${n} ${d.BZ[k]}`));
   if (robot === "espdev") {
     const es = d.ES || [];
-    const names = [[0, "lowbatt"], [1, "atk"], [2, "srch"], [7, "maxpwm"], [8, "invl"], [9, "invr"], [10, "srchmode"],
+    const names = [[0, "lowbatt"], [1, "atk"], [7, "maxpwm"], [8, "invl"], [9, "invr"], [10, "srchmode"],
       [12, "startmode"], [14, "scale"], [15, "extra"], [16, "casems"], [17, "atkdelay"], [18, "flagside"],
       [19, "motl"], [20, "motr"], [21, "imu"], [23, "atkmode"], [24, "firstmove"], [25, "battcomp"],
       [26, "imustraight"], [27, "compref"], [29, "expatk"], [31, "steeroff"], [36, "imuspin"], [37, "stallback"],
@@ -167,12 +167,11 @@ export function cfgSplit(cmd) {
 
 export const CONFIG_LABELS = {
   "set atk": ["Strategy", "Attack speed"], "strat attack": ["Strategy", "Attack speed"],
-  "set srch": ["Strategy", "Search speed"], "strat search": ["Strategy", "Search speed"],
   "set srchmode": ["Strategy", "Search mode (3 blitz, 4 200/180, 5 180/180, 6 180/200, 7 200/200)"],
   "set atkmode": ["Strategy", "Attack mode (0 normal, 1 strong)"],
   "set firstmove": ["Strategy", "First move set (0 classic, 1 dash, 2 front back, 3 FB sharp)"],
   "set battcomp": ["Strategy", "Experimental battery compensation (0 off, 1 on)"],
-  "set imustraight": ["Strategy", "IMU turn by the gyro (0 off, 1 soft, 2 fast)"],
+  "set imustraight": ["Strategy", "IMU turn by the gyro (0 off, 1 soft, 2 fast, 3 all)"],
   "set imuspin": ["Strategy", "IMU turn fast: spin speed (100..255)"],
   "set compref": ["Strategy", "Compensation battery reference (mV)"],
   "set expatk": ["Strategy", "Attack once MIDDLE has it (0 dashes, 1 STEER)"],
@@ -217,6 +216,9 @@ export const CONFIG_LABELS = {
   "tb": ["ToF", "Timing budget (ms)"], "intr": ["ToF", "Interrupt mode (0/1)"],
   "set lowbatt": ["Robot", "Low battery warning (mV)"], "set radio": ["Robot", "Bluetooth (0 off, 1 on)"],
 };
+// Carried in the configs but not shown: the search speed (espdev: retired 2026-12-07, its
+// `set srch` ignored; shutDown: unused), removed from the apps (user 2026-12-04 / 12-07).
+export const CONFIG_HIDDEN = new Set(["set srch", "strat search"]);
 export const CONFIG_GROUPS = ["Strategy", "Search blitz", "Driving", "Servo / flag", "Line sensors", "IMU", "ToF", "Robot", "Other"];
 export function cfgLabel(key) {
   if (CONFIG_LABELS[key]) return CONFIG_LABELS[key];

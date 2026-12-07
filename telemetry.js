@@ -41,7 +41,7 @@ export function decode(buf) {
       heapMin: u32(16), psram: u32(20), reset: b[24], lineCal: [!!(fl & 1), !!(fl & 2)], radio: !!(fl & 4),
       sdEnabled: !!(fl & 8), invl: !!(fl & 16), invr: !!(fl & 32), passAvg: u16(26), passMax: u16(28), reads: u16(30),
       lineGap: u16(32), lineRead: u16(34), white: [u16(36), u16(38)], black: [u16(40), u16(42)], thr: [u16(44), u16(46)],
-      thrManual: [u16(48), u16(50)], atk: b[52], srch: b[53], srchMode: b[54], maxPwm: b[55], lowBatt: u16(56),
+      thrManual: [u16(48), u16(50)], atk: b[52], srchMode: b[54], maxPwm: b[55], lowBatt: u16(56),
       gapMin: u16(58), gapMax: u16(60), blitzSpeed: u16(62), blitzMs: u16(64),
       sd: { present: !!b[66], status: b[67], type: b[68], cap: u32(70), free: u32(74), name: name.trim() }, rate: b[69], ext };
     if (ext) Object.assign(s, { latAvg: u16(171), latMax: u16(173), startMode: b[175], scale: b[176], extra: v.getInt8(177),
@@ -109,7 +109,7 @@ function columns() {
   sys("line_l_thr_mv", (s) => s.thr[0]); sys("line_r_thr_mv", (s) => s.thr[1]);
   sys("line_l_thr_manual_mv", (s) => s.thrManual[0]); sys("line_r_thr_manual_mv", (s) => s.thrManual[1]);
   sys("radio_on", (s) => s.radio); sys("sd_enabled", (s) => s.sdEnabled); sys("invert_l", (s) => s.invl); sys("invert_r", (s) => s.invr);
-  sys("attack_speed", (s) => s.atk); sys("search_speed", (s) => s.srch); sys("search_mode", (s) => s.srchMode);
+  sys("attack_speed", (s) => s.atk); sys("search_mode", (s) => s.srchMode);
   sys("max_pwm", (s) => s.maxPwm); sys("low_batt_mv", (s) => s.lowBatt);
   sys("blitz_gap_min_ms", (s) => s.gapMin); sys("blitz_gap_max_ms", (s) => s.gapMax);
   sys("blitz_speed", (s) => s.blitzSpeed); sys("blitz_ms", (s) => s.blitzMs);
