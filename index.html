@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#212327">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SControll</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="top">
+  <button id="menuBtn" aria-label="menu">☰</button>
+  <div id="title"><b id="robotLbl">espdev</b><small id="pageLbl">Stats</small></div>
+  <span id="linkLbl"></span>
+  <span id="dot"></span>
+  <button id="connBtn" class="connect">Connect</button>
+</div>
+<div id="note" hidden></div>
+<div id="main"></div>
+<div id="bar"></div>
+<div id="drawer"><div class="shade"></div><nav id="nav"></nav></div>
+<dialog id="dlg"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
